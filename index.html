@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family Talk Check – แบบทดสอบการสื่อสารในครอบครัว</title>
+    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600&family=Maitree:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f6dff;
+            --secondary: #6c63ff;
+            --accent: #ff6b95;
+            --success: #4cd97b;
+            --warning: #ffb74d;
+            --danger: #ff5757;
+            --light: #f8f9fa;
+            --dark: #2d3748;
+            --family: #5d8bf4;
+            --warm: #ff9a76;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Anuphan', 'Maitree', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 8px;
+            background: linear-gradient(to right, var(--family), var(--warm));
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+        
+        .header p {
+            font-size: 1.3rem;
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .family-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .progress-container {
+            width: 100%;
+            background-color: #e9ecef;
+            border-radius: 15px;
+            margin: 30px 0;
+            overflow: hidden;
+            height: 12px;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, var(--family), var(--warm));
+            width: 0%;
+            border-radius: 15px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+        
+        .progress-text {
+            text-align: center;
+            font-size: 1rem;
+            color: #666;
+            margin-top: 10px;
+        }
+        
+        .question-container {
+            margin: 40px 0;
+            display: none;
+        }
+        
+        .question-container.active {
+            display: block;
+            animation: fadeInUp 0.6s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question-text {
+            font-size: 1.6rem;
+            margin-bottom: 30px;
+            text-align: center;
+            color: var(--dark);
+            line-height: 1.5;
+            font-weight: 500;
+        }
+        
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        
+        @media (min-width: 768px) {
+            .options-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 80px;
+        }
+        
+        .option:hover {
+            background: white;
+            border-color: var(--family);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+        }
+        
+        .option.selected {
+            background: rgba(93, 139, 244, 0.1);
+            border-color: var(--family);
+            box-shadow: 0 5px 15px rgba(93, 139, 244, 0.2);
+        }
+        
+        .buttons-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn-prev {
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #e9ecef;
+        }
+        
+        .btn-next {
+            background: var(--family);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result-container {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .result-icon {
+            font-size: 5rem;
+            margin: 20px 0;
+        }
+        
+        .result-title {
+            font-size: 2.5rem;
+            margin: 20px 0;
+            color: var(--dark);
+        }
+        
+        .result-score {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--family);
+            margin: 20px 0;
+        }
+        
+        .result-description {
+            font-size: 1.2rem;
+            line-height: 1.7;
+            margin-bottom: 30px;
+            color: #555;
+            text-align: left;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid var(--family);
+        }
+        
+        .improvement-tips {
+            text-align: left;
+            margin: 30px 0;
+        }
+        
+        .improvement-tips h3 {
+            color: var(--dark);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .tips-list {
+            list-style: none;
+        }
+        
+        .tips-list li {
+            padding: 15px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid var(--warm);
+        }
+        
+        .tips-list li:before {
+            content: "💡";
+            margin-right: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .share-container {
+            margin: 40px 0;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 20px;
+        }
+        
+        .share-btn {
+            background: linear-gradient(to right, var(--family), var(--warm));
+            color: white;
+            border: none;
+            padding: 18px 35px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            transition: all 0.3s ease;
+            gap: 10px;
+        }
+        
+        .share-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .restart-btn {
+            background: white;
+            color: var(--family);
+            border: 2px solid var(--family);
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .restart-btn:hover {
+            background: var(--family);
+            color: white;
+            transform: translateY(-3px);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: white;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+        
+        .age-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .age-btn {
+            padding: 12px 25px;
+            border: 2px solid #e9ecef;
+            border-radius: 50px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .age-btn.active {
+            background: var(--family);
+            color: white;
+            border-color: var(--family);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+                margin: 10px 0;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .header p {
+                font-size: 1.1rem;
+            }
+            
+            .question-text {
+                font-size: 1.4rem;
+            }
+            
+            .buttons-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .age-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .age-btn {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+            
+            .option {
+                padding: 15px;
+                min-height: 70px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="family-icon">👨‍👩‍👧‍👦</div>
+            <h1>Family Talk Check</h1>
+            <p>แบบทดสอบการสื่อสารในครอบครัว<br>วัดว่าลูกสื่อสารกับพ่อแม่และคนรอบข้างอย่างมีประสิทธิภาพหรือไม่</p>
+            
+            <div class="age-group">
+                <div class="age-btn active" data-age="child">เด็ก (6-12 ปี)</div>
+                <div class="age-btn" data-age="teen">วัยรุ่น (13-18 ปี)</div>
+            </div>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="progress-text" id="progressText">คำถามที่ 1 จาก 8</div>
+        
+        <!-- คำถามที่ 1 -->
+        <div id="question1" class="question-container active">
+            <div class="question-text">เมื่อคุณรู้สึกไม่สบายใจหรือมีปัญหา คุณมักจะ...</div>
+            <div class="options-container">
+                <div class="option" data-value="A">บอกพ่อแม่หรือผู้ปกครองทันที</div>
+                <div class="option" data-value="B">รอจนพ่อแม่ถามถึงจึงค่อยบอก</div>
+                <div class="option" data-value="C">บอกเพื่อนหรือคนอื่นแทน</div>
+                <div class="option" data-value="D">เก็บไว้คนเดียวไม่บอกใคร</div>
+            </div>
+        </div>
+        
+        <!-- คำถามที่ 2 -->
+        <div id="question2" class="question-container">
+            <div class="question-text">เมื่อพ่อแม่สั่งสอนหรือตักเตือน คุณมักจะ...</div>
+            <div class="options-container">
+                <div class="option" data-value="A">ฟังอย่างตั้งใจและพยายามทำตาม</div>
+                <div class="option" data-value="B">ฟังแต่ไม่ค่อยทำตาม</div>
+                <div class="option" data-value="C">เถียงหรือแสดงความไม่พอใจ</div>
+                <div class="option" data-value="D">หลบหนีหรือไม่สนใจ</div>
+            </div>
+        </div>
+        
+        <!-- คำถามที่ 3 -->
+        <div id="question3" class="question-container">
+            <div class="question-text">คุณแสดงความรักและความห่วงใยต่อพ่อแม่อย่างไร?</div>
+            <div class="options-container">
+                <div class="option" data-value="A">บอกด้วยคำพูดอย่างสม่ำเสมอ</div>
+                <div class="option" data-value="B">แสดงผ่านการกระทำเช่นช่วยทำงานบ้าน</div>
+                <div class="option" data-value="C">บางครั้งแสดงออกบ้าง</div>
+                <div class="option" data-value="D">ไม่ค่อยแสดงออกเพราะเขิน</div>
+            </div>
+        </div>
+        
+        <!-- คำถามที่ 4 -->
+        <div id="question4" class="question-container">
+            <div class="question-text">เมื่อมีความคิดเห็นไม่ตรงกับพ่อแม่ คุณจะ...</div>
+            <div class="options-container">
+                <div class="option" data-value="A">อธิบายความคิดของตนเองอย่างมีเหตุผล</div>
+                <div class="option" data-value="B">ยอมตามพ่อแม่เพื่อไม่ให้เถียงกัน</div>
+                <div class="option" data-value="C">เถียงอย่างรุนแรงเพื่อให้ได้ดั่งใจ</div>
+                <div class="option" data-value="D">ไม่พูดอะไรแต่ทำในแบบของตัวเอง</div>
+            </div>
+        </div>
+        
+        <!-- คำถามที่ 5 -->
+        <div id="question5" class="question-container">
+            <div class="question-text">คุณแบ่งปันเรื่องราวในโรงเรียน/ชีวิตประจำวันกับพ่อแม่บ่อยแค่ไหน?</div>
+            <div class="options-container">
+                <div class="option" data-value="A">เล่าให้ฟังแทบทุกวัน</div>
+                <div class="option" data-value="B">เล่าเฉพาะเรื่องสำคัญๆ</div>
+                <div class="option" data-value="C">เล่าเมื่อถูกถามเท่านั้น</div>
+                <div class="option" data-value="D">ไม่ค่อยเล่าเพราะคิดว่าไม่สำคัญ</div>
+            </div>
+        </div>
+        
+        <!-- คำถามที่ 6 -->
+        <div id="question6" class="question-container">
+            <div class="question-text">เมื่อพ่อแม่ทำงานหนักหรือเหนื่อย คุณมักจะ...</div>
+            <div class="options-container">
+                <div class="option" data-value="A">ถามไถ่และเสนอตัวช่วยเหลือ</div>
+                <div class="option" data-value="B">สังเกตเห็นแต่รอให้บอกให้ช่วย</div>
+                <div class="option" data-value="C">รู้สึกเห็นใจแต่ไม่รู้จะทำอะไร</div>
+                <div class="option" data-value="D">ไม่ค่อยสนใจหรือสังเกตเห็น</div>
+            </div>
+        </div>
+        
+        <!-- คำถามที่ 7 -->
+        <div id="question7" class="question-container">
+            <div class="question-text">คุณขอความช่วยเหลือจากพ่อแม่เมื่อมีปัญหาอย่างไร?</div>
+            <div class="options-container">
+                <div class="option" data-value="A">ขอความช่วยเหลือทันทีที่ต้องการ</div>
+                <div class="option" data-value="B">พยายามแก้ไขเองก่อน แล้วค่อยขอความช่วยเหลือ</div>
+                <div class="option" data-value="C">อายที่จะขอความช่วยเหลือ</div>
+                <div class="option" data-value="D">ไม่ขอความช่วยเหลือเพราะไม่อยากให้กังวล</div>
+            </div>
+        </div>
+        
+        <!-- คำถามที่ 8 -->
+        <div id="question8" class="question-container">
+            <div class="question-text">เมื่อถูกตำหนิหรือทำผิด คุณมีปฏิกิริยาอย่างไร?</div>
+            <div class="options-container">
+                <div class="option" data-value="A">รับฟังและยอมรับผิด</div>
+                <div class="option" data-value="B">ฟังแต่พยายามแก้ตัว</div>
+                <div class="option" data-value="C">โกรธและไม่ยอมรับฟัง</div>
+                <div class="option" data-value="D">หนีหรือหลีกเลี่ยงสถานการณ์</div>
+            </div>
+        </div>
+        
+        <div class="buttons-container">
+            <button class="btn btn-prev" id="prevBtn" disabled>
+                <span>←</span> ก่อนหน้า
+            </button>
+            <button class="btn btn-next" id="nextBtn">
+                ต่อไป <span>→</span>
+            </button>
+        </div>
+        
+        <div class="result-container" id="resultContainer">
+            <div class="result-icon" id="resultIcon">💬</div>
+            <h2 class="result-title" id="resultTitle">ระดับการสื่อสารในครอบครัว</h2>
+            <div class="result-score" id="resultScore">85</div>
+            <div class="result-description" id="resultDescription">
+                การสื่อสารในครอบครัวของคุณอยู่ในระดับดีมาก! คุณสามารถแสดงความคิดเห็นและความรู้สึกกับพ่อแม่ได้อย่างเปิดเผย และมีทักษะการฟังที่ดี
+            </div>
+            
+            <div class="improvement-tips">
+                <h3>💡 คำแนะนำสำหรับการพัฒนาตนเอง</h3>
+                <ul class="tips-list" id="tipsList">
+                    <li>ฝึกการเป็นผู้ฟังที่ดีโดยการสบตาและตั้งใจฟังเมื่อพ่อแม่พูด</li>
+                    <li>ลองเริ่มบทสนทนากับพ่อแม่ด้วยคำถามเกี่ยวกับวันของพวกเขา</li>
+                    <li>แสดงความขอบคุณพ่อแม่ด้วยคำพูดและการกระทำเล็กๆ น้อยๆ</li>
+                </ul>
+            </div>
+            
+            <div class="share-container">
+                <h3>แบ่งปันผลลัพธ์กับครอบครัว</h3>
+                <p>การแบ่งปันผลลัพธ์นี้สามารถเป็นจุดเริ่มต้นของการสื่อสารที่ดีในครอบครัว</p>
+                <button class="share-btn" id="shareBtn">
+                    <span>📤</span> แชร์ผลลัพธ์
+                </button>
+            </div>
+            
+            <button class="restart-btn" id="restartBtn">ทำแบบทดสอบอีกครั้ง</button>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>แบบทดสอบนี้พัฒนาเพื่อส่งเสริมการสื่อสารที่ดีในครอบครัว © 2023</p>
+    </div>
+
+    <script>
+        // ข้อมูลคำถาม
+        const questions = [
+            {
+                id: 1,
+                text: "เมื่อคุณรู้สึกไม่สบายใจหรือมีปัญหา คุณมักจะ...",
+                options: [
+                    { text: "บอกพ่อแม่หรือผู้ปกครองทันที", value: "A" },
+                    { text: "รอจนพ่อแม่ถามถึงจึงค่อยบอก", value: "B" },
+                    { text: "บอกเพื่อนหรือคนอื่นแทน", value: "C" },
+                    { text: "เก็บไว้คนเดียวไม่บอกใคร", value: "D" }
+                ]
+            },
+            {
+                id: 2,
+                text: "เมื่อพ่อแม่สั่งสอนหรือตักเตือน คุณมักจะ...",
+                options: [
+                    { text: "ฟังอย่างตั้งใจและพยายามทำตาม", value: "A" },
+                    { text: "ฟังแต่ไม่ค่อยทำตาม", value: "B" },
+                    { text: "เถียงหรือแสดงความไม่พอใจ", value: "C" },
+                    { text: "หลบหนีหรือไม่สนใจ", value: "D" }
+                ]
+            },
+            {
+                id: 3,
+                text: "คุณแสดงความรักและความห่วงใยต่อพ่อแม่อย่างไร?",
+                options: [
+                    { text: "บอกด้วยคำพูดอย่างสม่ำเสมอ", value: "A" },
+                    { text: "แสดงผ่านการกระทำเช่นช่วยทำงานบ้าน", value: "B" },
+                    { text: "บางครั้งแสดงออกบ้าง", value: "C" },
+                    { text: "ไม่ค่อยแสดงออกเพราะเขิน", value: "D" }
+                ]
+            },
+            {
+                id: 4,
+                text: "เมื่อมีความคิดเห็นไม่ตรงกับพ่อแม่ คุณจะ...",
+                options: [
+                    { text: "อธิบายความคิดของตนเองอย่างมีเหตุผล", value: "A" },
+                    { text: "ยอมตามพ่อแม่เพื่อไม่ให้เถียงกัน", value: "B" },
+                    { text: "เถียงอย่างรุนแรงเพื่อให้ได้ดั่งใจ", value: "C" },
+                    { text: "ไม่พูดอะไรแต่ทำในแบบของตัวเอง", value: "D" }
+                ]
+            },
+            {
+                id: 5,
+                text: "คุณแบ่งปันเรื่องราวในโรงเรียน/ชีวิตประจำวันกับพ่อแม่บ่อยแค่ไหน?",
+                options: [
+                    { text: "เล่าให้ฟังแทบทุกวัน", value: "A" },
+                    { text: "เล่าเฉพาะเรื่องสำคัญๆ", value: "B" },
+                    { text: "เล่าเมื่อถูกถามเท่านั้น", value: "C" },
+                    { text: "ไม่ค่อยเล่าเพราะคิดว่าไม่สำคัญ", value: "D" }
+                ]
+            },
+            {
+                id: 6,
+                text: "เมื่อพ่อแม่ทำงานหนักหรือเหนื่อย คุณมักจะ...",
+                options: [
+                    { text: "ถามไถ่และเสนอตัวช่วยเหลือ", value: "A" },
+                    { text: "สังเกตเห็นแต่รอให้บอกให้ช่วย", value: "B" },
+                    { text: "รู้สึกเห็นใจแต่ไม่รู้จะทำอะไร", value: "C" },
+                    { text: "ไม่ค่อยสนใจหรือสังเกตเห็น", value: "D" }
+                ]
+            },
+            {
+                id: 7,
+                text: "คุณขอความช่วยเหลือจากพ่อแม่เมื่อมีปัญหาอย่างไร?",
+                options: [
+                    { text: "ขอความช่วยเหลือทันทีที่ต้องการ", value: "A" },
+                    { text: "พยายามแก้ไขเองก่อน แล้วค่อยขอความช่วยเหลือ", value: "B" },
+                    { text: "อายที่จะขอความช่วยเหลือ", value: "C" },
+                    { text: "ไม่ขอความช่วยเหลือเพราะไม่อยากให้กังวล", value: "D" }
+                ]
+            },
+            {
+                id: 8,
+                text: "เมื่อถูกตำหนิหรือทำผิด คุณมีปฏิกิริยาอย่างไร?",
+                options: [
+                    { text: "รับฟังและยอมรับผิด", value: "A" },
+                    { text: "ฟังแต่พยายามแก้ตัว", value: "B" },
+                    { text: "โกรธและไม่ยอมรับฟัง", value: "C" },
+                    { text: "หนีหรือหลีกเลี่ยงสถานการณ์", value: "D" }
+                ]
+            }
+        ];
+
+        // ข้อมูลผลลัพธ์
+        const results = {
+            "high": {
+                title: "การสื่อสารระดับดีเยี่ยม!",
+                icon: "🎉",
+                description: "คุณมีทักษะการสื่อสารในครอบครัวที่ยอดเยี่ยม! คุณสามารถแสดงความคิดเห็นและความรู้สึกกับพ่อแม่ได้อย่างเปิดเผย มีทักษะการฟังที่ดี และสร้างความสัมพันธ์ที่แน่นแฟ้นในครอบครัว",
+                tips: [
+                    "รักษาสัมพันธภาพที่ดีนี้ไว้ด้วยการสื่อสารอย่างต่อเนื่อง",
+                    "เป็นตัวอย่างที่ดีให้กับพี่น้องหรือเพื่อนๆ",
+                    "ชวนครอบครัวทำกิจกรรมร่วมกันเพื่อเสริมสร้างความสัมพันธ์"
+                ]
+            },
+            "good": {
+                title: "การสื่อสารระดับดี",
+                icon: "👍",
+                description: "การสื่อสารในครอบครัวของคุณอยู่ในระดับที่ดี คุณสามารถสื่อสารกับพ่อแม่ได้แต่ยังมีจุดที่สามารถพัฒนาต่อไปได้",
+                tips: [
+                    "ลองเริ่มบทสนทนากับพ่อแม่ด้วยตัวเองบ่อยขึ้น",
+                    "ฝึกการเป็นผู้ฟังที่ดีโดยการสบตาและตั้งใจฟัง",
+                    "แสดงความขอบคุณพ่อแม่ด้วยคำพูดและการกระทำเล็กๆ น้อยๆ"
+                ]
+            },
+            "medium": {
+                title: "การสื่อสารระดับปานกลาง",
+                icon: "💭",
+                description: "การสื่อสารในครอบครัวของคุณยังมีพื้นที่สำหรับการพัฒนาอีกมาก บางครั้งคุณอาจรู้สึกไม่สบายใจที่จะพูดคุยหรือแสดงความรู้สึก",
+                tips: [
+                    "เริ่มด้วยการพูดคุยเรื่องง่ายๆ ในชีวิตประจำวัน",
+                    "ฝึกแสดงความรู้สึกด้วยคำพูด เช่น 'ฉันรู้สึก...'",
+                    "หาเวลาที่เหมาะสมในการพูดคุยเรื่องสำคัญกับพ่อแม่"
+                ]
+            },
+            "low": {
+                title: "ต้องการการพัฒนา",
+                icon: "🌱",
+                description: "การสื่อสารในครอบครัวของคุณยังมีข้อจำกัดหลายอย่าง อาจเกิดจากความเขินอายหรือไม่มั่นใจในการแสดงออก ซึ่งสามารถพัฒนาได้ด้วยการฝึกฝน",
+                tips: [
+                    "เริ่มจากการเขียนความรู้สึกลงในสมุดก่อนจะพูดออกมา",
+                    "หาคนกลางเช่นพี่เลี้ยงหรือครูที่ช่วยในการสื่อสาร",
+                    "เข้าร่วมกิจกรรมครอบครัวเพื่อสร้างโอกาสในการพูดคุย"
+                ]
+            }
+        };
+
+        // ตัวแปรเก็บสถานะ
+        let currentQuestion = 1;
+        let answers = {};
+        let userAgeGroup = "child";
+        const totalQuestions = questions.length;
+
+        // อัพเดท progress bar
+        function updateProgressBar() {
+            const progress = ((currentQuestion - 1) / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            document.getElementById('progressText').textContent = `คำถามที่ ${currentQuestion} จาก ${totalQuestions}`;
+        }
+
+        // แสดงคำถามปัจจุบัน
+        function showQuestion(questionNum) {
+            // ซ่อนทุกคำถาม
+            document.querySelectorAll('.question-container').forEach(container => {
+                container.classList.remove('active');
+            });
+            
+            // แสดงคำถามปัจจุบัน
+            document.getElementById(`question${questionNum}`).classList.add('active');
+            
+            // อัพเดทปุ่ม
+            document.getElementById('prevBtn').disabled = questionNum === 1;
+            document.getElementById('nextBtn').textContent = questionNum === totalQuestions ? 'ดูผลลัพธ์' : 'ต่อไป';
+            
+            // อัพเดท progress bar
+            updateProgressBar();
+            
+            // เลือกตัวเลือกที่เคยเลือกไว้ (ถ้ามี)
+            if (answers[questionNum]) {
+                const selectedOption = document.querySelector(`#question${questionNum} .option[data-value="${answers[questionNum]}"]`);
+                if (selectedOption) {
+                    selectedOption.classList.add('selected');
+                }
+            }
+        }
+
+        // ไปยังคำถามก่อนหน้า
+        function prevQuestion() {
+            if (currentQuestion > 1) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+            }
+        }
+
+        // ไปยังคำถามต่อไป
+        function nextQuestion() {
+            if (currentQuestion < totalQuestions) {
+                // ตรวจสอบว่ามีการเลือกคำตอบแล้ว
+                if (!answers[currentQuestion]) {
+                    alert('กรุณาเลือกคำตอบก่อนไปข้อต่อไป');
+                    return;
+                }
+                
+                currentQuestion++;
+                showQuestion(currentQuestion);
+            } else {
+                // ตรวจสอบคำตอบสุดท้าย
+                if (!answers[currentQuestion]) {
+                    alert('กรุณาเลือกคำตอบก่อนดูผลลัพธ์');
+                    return;
+                }
+                
+                showResult();
+            }
+        }
+
+        // แสดงผลลัพธ์
+        function showResult() {
+            // คำนวณผลลัพธ์
+            const score = calculateScore();
+            const result = getResultLevel(score);
+            
+            // อัพเดท UI ด้วยผลลัพธ์
+            document.getElementById('resultTitle').textContent = result.title;
+            document.getElementById('resultIcon').textContent = result.icon;
+            document.getElementById('resultScore').textContent = score;
+            document.getElementById('resultDescription').textContent = result.description;
+            
+            // อัพเดทรายการคำแนะนำ
+            const tipsList = document.getElementById('tipsList');
+            tipsList.innerHTML = '';
+            result.tips.forEach(tip => {
+                const li = document.createElement('li');
+                li.textContent = tip;
+                tipsList.appendChild(li);
+            });
+            
+            // ซ่อนคำถามและแสดงผลลัพธ์
+            document.querySelectorAll('.question-container').forEach(container => {
+                container.style.display = 'none';
+            });
+            document.querySelector('.buttons-container').style.display = 'none';
+            document.getElementById('resultContainer').style.display = 'block';
+            
+            // อัพเดท progress bar เป็น 100%
+            document.getElementById('progressBar').style.width = '100%';
+            document.getElementById('progressText').textContent = 'แบบทดสอบเสร็จสิ้น';
+        }
+
+        // คำนวณคะแนน
+        function calculateScore() {
+            let score = 0;
+            
+            for (let i = 1; i <= totalQuestions; i++) {
+                const answer = answers[i];
+                
+                // ให้คะแนนตามคำตอบ (A=4, B=3, C=2, D=1)
+                if (answer === "A") score += 4;
+                else if (answer === "B") score += 3;
+                else if (answer === "C") score += 2;
+                else if (answer === "D") score += 1;
+            }
+            
+            // คำนวณเป็นเปอร์เซ็นต์
+            const maxScore = totalQuestions * 4;
+            const percentage = Math.round((score / maxScore) * 100);
+            
+            return percentage;
+        }
+
+        // กำหนดระดับผลลัพธ์
+        function getResultLevel(score) {
+            if (score >= 85) return results.high;
+            if (score >= 70) return results.good;
+            if (score >= 50) return results.medium;
+            return results.low;
+        }
+
+        // รีเซ็ตแบบทดสอบ
+        function restartQuiz() {
+            currentQuestion = 1;
+            answers = {};
+            document.querySelector('.buttons-container').style.display = 'flex';
+            document.getElementById('resultContainer').style.display = 'none';
+            showQuestion(currentQuestion);
+        }
+
+        // แชร์ผลลัพธ์
+        function shareResult() {
+            const score = document.getElementById('resultScore').textContent;
+            const title = document.getElementById('resultTitle').textContent;
+            const text = `ฉันได้คะแนน ${score} คะแนน ในแบบทดสอบการสื่อสารในครอบครัว: "${title}" - ลองทำดูเลย!`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'ผลลัพธ์แบบทดสอบ Family Talk Check',
+                    text: text,
+                    url: window.location.href,
+                });
+            } else {
+                // ถ้า browser ไม่รองรับ Web Share API
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('คัดลอกผลลัพธ์ไปยังคลิปบอร์ดแล้ว! แชร์ให้ครอบครัวและเพื่อนๆ ของคุณได้เลย');
+                });
+            }
+        }
+
+        // เปลี่ยนกลุ่มอายุ
+        function changeAgeGroup(ageGroup) {
+            userAgeGroup = ageGroup;
+            document.querySelectorAll('.age-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`.age-btn[data-age="${ageGroup}"]`).classList.add('active');
+            
+            // สามารถปรับคำถามตามกลุ่มอายุได้ที่นี่
+        }
+
+        // ตั้งค่า event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // ปุ่มก่อนหน้าและต่อไป
+            document.getElementById('prevBtn').addEventListener('click', prevQuestion);
+            document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+            
+            // ปุ่มรีเซ็ตและแชร์
+            document.getElementById('restartBtn').addEventListener('click', restartQuiz);
+            document.getElementById('shareBtn').addEventListener('click', shareResult);
+            
+            // Event สำหรับตัวเลือกคำตอบ
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const questionId = this.closest('.question-container').id.replace('question', '');
+                    const value = this.getAttribute('data-value');
+                    
+                    // ล้างการเลือกเดิมในคำถามนี้
+                    document.querySelectorAll(`#question${questionId} .option`).forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    
+                    // เลือกตัวเลือกใหม่
+                    this.classList.add('selected');
+                    
+                    // บันทึกคำตอบ
+                    answers[questionId] = value;
+                });
+            });
+            
+            // Event สำหรับเปลี่ยนกลุ่มอายุ
+            document.querySelectorAll('.age-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    changeAgeGroup(this.getAttribute('data-age'));
+                });
+            });
+            
+            // แสดงคำถามแรก
+            showQuestion(currentQuestion);
+        });
+    </script>
+</body>
+</html>
